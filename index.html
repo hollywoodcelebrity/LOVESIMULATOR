@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Three.js GLB Loader</title>
+    <style>
+        body { margin: 0; }
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+
+<script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+</script>
+
+<script type="module">
+    // Import necessary modules
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // --- 1. Scene Setup ---
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xdddddd); // Light gray background
+
+    // --- 2. Camera Setup ---
+    // Field of View, Aspect Ratio, Near Clipping Plane, Far Clipping Plane
+    const camera = new THREE.PerspectiveCamera( 75, window.innerWidth / window.innerHeight, 0.1, 1000 );
+    camera.position.set(2, 2, 5); // Move the camera back slightly
+
+    // --- 3. Renderer Setup ---
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize( window.innerWidth, window.innerHeight );
+    document.body.appendChild( renderer.domElement );
+
+    // --- 4. Controls Setup (Optional, but highly recommended for viewing) ---
+    const controls = new OrbitControls( camera, renderer.domElement );
+    controls.enableDamping = true; // smooth rotation
+    controls.target.set(0, 1, 0); // Focus the controls on a central point
+
+    // --- 5. Lighting ---
+    // A glTF model often requires light to be visible.
+    // Ambient light illuminates all objects equally from all directions.
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5); // soft white light
+    scene.add(ambientLight);
+
+    // Directional light mimics the sun, providing shadows and highlights.
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 1.0);
+    directionalLight.position.set(5, 5, 5);
+    scene.add(directionalLight);
+
+    // --- 6. GLTF Model Loading ---
+    const loader = new GLTFLoader();
+
+    // The name of your uploaded file
+    const modelPath = 'SMALL INTESTINEvilli.glb';
+
+    loader.load(
+        // Resource URL
+        modelPath,
+        // Called when the resource is loaded
+        function ( gltf ) {
+            // gltf.scene is the root of the loaded 3D object
+            const model = gltf.scene;
+            
+            // Reposition and scale the model for better viewing if necessary
+            // model.position.set(0, 0, 0); 
+            // model.scale.set(1, 1, 1); 
+            
+            scene.add( model );
+
+            console.log('Model loaded successfully!');
+            // Optional: Adjust camera to fit the model bounds
+            // If the model is too big or small, you might need a bounding box calculation here.
+            
+        },
+        // Called while loading is progressing
+        function ( xhr ) {
+            // Optional: Print loading progress to the console
+            console.log( ( xhr.loaded / xhr.total * 100 ) + '% loaded' );
+        },
+        // Called when loading has errors
+        function ( error ) {
+            console.error( 'An error occurred loading the GLB model:', error );
+        }
+    );
+
+    // --- 7. Animation Loop ---
+    function animate() {
+        requestAnimationFrame( animate );
+
+        // Update the controls every frame
+        controls.update(); 
+
+        // Render the scene from the camera's perspective
+        renderer.render( scene, camera );
+    }
+
+    animate();
+
+    // --- 8. Handle Window Resize ---
+    // Keeps the 3D canvas full-screen and prevents distortion.
+    window.addEventListener( 'resize', onWindowResize, false );
+
+    function onWindowResize(){
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize( window.innerWidth, window.innerHeight );
+    }
+
+</script>
+</body>
+</html>
